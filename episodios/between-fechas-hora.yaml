@@ -1,0 +1,61 @@
+titulo: "El BETWEEN que pierde el último día"
+motor: sqlite
+archivo_sql: ventas_mes.sql
+formato_moneda:
+  - total
+  - monto
+
+setup_sql: |
+  CREATE TABLE ventas(id INT, fecha TEXT, monto INT);
+  INSERT INTO ventas VALUES
+    (1, '2026-01-01 09:00:00', 10000),
+    (2, '2026-01-15 14:30:00', 20000),
+    (3, '2026-01-31 18:45:00', 15000);
+
+consulta_real: |
+  SELECT SUM(monto) AS total
+  FROM ventas
+  WHERE fecha >= '2026-01-01'
+    AND fecha <  '2026-02-01';
+
+consulta_mala: |
+  SELECT SUM(monto) AS total
+  FROM ventas
+  WHERE fecha BETWEEN '2026-01-01' AND '2026-01-31';
+
+consulta_detalle: |
+  SELECT id, fecha, monto
+  FROM ventas
+  ORDER BY fecha;
+
+consulta_buena: |
+  SELECT SUM(monto) AS total
+  FROM ventas
+  WHERE fecha >= '2026-01-01'
+    AND fecha <  '2026-02-01';
+
+aserciones:
+  - descripcion: "BETWEEN sin hora pierde ventas del último día"
+    izquierda: mala
+    operador: "!="
+    derecha: real
+  - descripcion: "El rango semiabierto coincide con el total real"
+    izquierda: buena
+    operador: "=="
+    derecha: real
+  - descripcion: "La consulta mala subestima el total"
+    izquierda: mala
+    operador: "<"
+    derecha: real
+
+regla_practica: "Para fechas con hora, usa mayor o igual al inicio y menor estricto al día siguiente."
+experiencia: ""
+
+narracion:
+  gancho: "Vendiste {real} en enero. Esta consulta dice {mala}."
+  consulta_mala: "Usamos BETWEEN entre el primero y el treinta y uno de enero para sumar las ventas del mes en SQLite."
+  resultado_malo: "No da error. Devuelve {mala} y deja fuera parte de la facturación del mes."
+  explicacion: "La venta del treinta y uno ocurrió a las dieciocho cuarenta y cinco. Como el límite no trae hora, queda fuera del rango."
+  consulta_buena: "En vez de BETWEEN, usa un rango semiabierto: mayor o igual al primero de enero y menor estricto al primero de febrero."
+  resultado_bueno: "Con ese cambio, la suma vuelve a ser {buena} e incluye todo el treinta y uno de enero."
+  cierre: "Para fechas con hora, usa mayor o igual al inicio y menor estricto al día siguiente."

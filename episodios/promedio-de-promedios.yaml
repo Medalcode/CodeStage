@@ -1,0 +1,60 @@
+titulo: "El promedio de promedios que engaña"
+motor: sqlite
+archivo_sql: ticket_promedio.sql
+formato_moneda:
+  - promedio
+  - promedio_sucursal
+
+setup_sql: |
+  CREATE TABLE tickets(sucursal TEXT, monto INT);
+  INSERT INTO tickets VALUES
+    ('Norte', 10000), ('Norte', 10000), ('Norte', 10000), ('Norte', 10000),
+    ('Sur', 50000);
+
+consulta_real: |
+  SELECT CAST(ROUND(AVG(monto)) AS INT) AS promedio
+  FROM tickets;
+
+consulta_mala: |
+  SELECT CAST(ROUND(AVG(promedio_sucursal)) AS INT) AS promedio
+  FROM (
+    SELECT sucursal, AVG(monto) AS promedio_sucursal
+    FROM tickets
+    GROUP BY sucursal
+  );
+
+consulta_detalle: |
+  SELECT sucursal, COUNT(*) AS cantidad, CAST(ROUND(AVG(monto)) AS INT) AS promedio_sucursal
+  FROM tickets
+  GROUP BY sucursal
+  ORDER BY sucursal;
+
+consulta_buena: |
+  SELECT CAST(ROUND(AVG(monto)) AS INT) AS promedio
+  FROM tickets;
+
+aserciones:
+  - descripcion: "El promedio de promedios difiere del promedio ponderado real"
+    izquierda: mala
+    operador: "!="
+    derecha: real
+  - descripcion: "La consulta buena coincide con el promedio real"
+    izquierda: buena
+    operador: "=="
+    derecha: real
+  - descripcion: "La consulta mala infla el ticket promedio"
+    izquierda: mala
+    operador: ">"
+    derecha: real
+
+regla_practica: "Nunca promedies promedios ya agrupados; vuelve al detalle o pondera por cantidad."
+experiencia: ""
+
+narracion:
+  gancho: "Tu ticket promedio real es {real}. Esta consulta dice {mala}."
+  consulta_mala: "Agrupamos por sucursal para sacar el promedio de cada una y luego promediamos esos resultados."
+  resultado_malo: "No da error. Devuelve {mala}, muy por encima del promedio real de tus tickets."
+  explicacion: "Norte tiene cuatro tickets de diez mil. Sur tiene uno de cincuenta mil. Promediar promedios les da el mismo peso a ambas."
+  consulta_buena: "Calcula el promedio directo sobre la tabla de tickets, o suma montos y divide por la cantidad total."
+  resultado_bueno: "Al corregir la consulta, el ticket promedio vuelve a ser {buena}, ponderado por el volumen real."
+  cierre: "Nunca promedies promedios ya agrupados; vuelve al detalle o pondera por cantidad."
