@@ -1,0 +1,63 @@
+titulo: "El WHERE que arruina tu LEFT JOIN"
+motor: sqlite
+archivo_sql: clientes_pagos.sql
+
+setup_sql: |
+  CREATE TABLE clientes(id INT, nombre TEXT);
+  CREATE TABLE pagos(cliente_id INT, estado TEXT, monto INT);
+  INSERT INTO clientes VALUES (1, 'Ana'), (2, 'Beto'), (3, 'Carla');
+  INSERT INTO pagos VALUES (1, 'PAGADO', 10000), (2, 'PENDIENTE', 5000);
+
+consulta_real: |
+  SELECT COUNT(*) AS total_clientes
+  FROM clientes c
+  LEFT JOIN pagos p
+    ON p.cliente_id = c.id
+   AND p.estado = 'PAGADO';
+
+consulta_mala: |
+  SELECT COUNT(*) AS total_clientes
+  FROM clientes c
+  LEFT JOIN pagos p ON p.cliente_id = c.id
+  WHERE p.estado = 'PAGADO';
+
+consulta_detalle: |
+  SELECT c.nombre, p.estado, p.monto
+  FROM clientes c
+  LEFT JOIN pagos p
+    ON p.cliente_id = c.id
+   AND p.estado = 'PAGADO'
+  ORDER BY c.id;
+
+consulta_buena: |
+  SELECT COUNT(*) AS total_clientes
+  FROM clientes c
+  LEFT JOIN pagos p
+    ON p.cliente_id = c.id
+   AND p.estado = 'PAGADO';
+
+aserciones:
+  - descripcion: "El WHERE sobre la tabla derecha elimina clientes sin pago"
+    izquierda: mala
+    operador: "!="
+    derecha: real
+  - descripcion: "Mover la condición al ON conserva todos los clientes"
+    izquierda: buena
+    operador: "=="
+    derecha: real
+  - descripcion: "La consulta mala pierde filas"
+    izquierda: mala
+    operador: "<"
+    derecha: real
+
+regla_practica: "En un LEFT JOIN, filtra la tabla derecha dentro del ON, no en el WHERE."
+experiencia: ""
+
+narracion:
+  gancho: "Tienes {real} clientes en tu base. Esta consulta muestra solo {mala}."
+  consulta_mala: "Hacemos LEFT JOIN entre clientes y pagos en SQLite, y filtramos estado pagado dentro del WHERE."
+  resultado_malo: "No da error. Devuelve {mala} y desaparecen los clientes que aún no han pagado."
+  explicacion: "Cuando no hay pago, la columna estado queda en NULL. El WHERE descarta esos NULL y convierte el LEFT JOIN en INNER JOIN."
+  consulta_buena: "Mueve la condición del estado dentro del ON. Así filtras los pagos antes de perder clientes."
+  resultado_bueno: "Con ese ajuste, aparecen los {buena} clientes, aunque su estado de pago sea nulo."
+  cierre: "En un LEFT JOIN, filtra la tabla derecha dentro del ON, no en el WHERE."

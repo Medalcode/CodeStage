@@ -1,0 +1,61 @@
+titulo: "El NOT IN que borra todo por un NULL"
+motor: sqlite
+archivo_sql: activos.sql
+
+setup_sql: |
+  CREATE TABLE clientes(id INT, nombre TEXT);
+  CREATE TABLE bajas(cliente_id INT);
+  INSERT INTO clientes VALUES (1, 'Ana'), (2, 'Beto'), (3, 'Carla');
+  INSERT INTO bajas VALUES (2), (NULL);
+
+consulta_real: |
+  SELECT COUNT(*) AS activos
+  FROM clientes c
+  WHERE NOT EXISTS (
+    SELECT 1 FROM bajas b
+    WHERE b.cliente_id = c.id
+  );
+
+consulta_mala: |
+  SELECT COUNT(*) AS activos
+  FROM clientes
+  WHERE id NOT IN (
+    SELECT cliente_id FROM bajas
+  );
+
+consulta_detalle: |
+  SELECT cliente_id FROM bajas;
+
+consulta_buena: |
+  SELECT COUNT(*) AS activos
+  FROM clientes c
+  WHERE NOT EXISTS (
+    SELECT 1 FROM bajas b
+    WHERE b.cliente_id = c.id
+  );
+
+aserciones:
+  - descripcion: "NOT IN con NULL devuelve 0 aunque haya clientes activos"
+    izquierda: mala
+    operador: "!="
+    derecha: real
+  - descripcion: "La consulta buena coincide con el conteo real"
+    izquierda: buena
+    operador: "=="
+    derecha: real
+  - descripcion: "La consulta mala devuelve exactamente 0"
+    izquierda: mala
+    operador: "=="
+    derecha: 0
+
+regla_practica: "Si la subconsulta puede traer NULL, usa NOT EXISTS en lugar de NOT IN."
+experiencia: ""
+
+narracion:
+  gancho: "Tienes {real} clientes activos. Esta consulta dice {mala}."
+  consulta_mala: "En SQLite filtramos los clientes cuyo id no está en la tabla de bajas usando NOT IN."
+  resultado_malo: "No da error. Devuelve {mala} clientes activos, como si todos se hubieran ido."
+  explicacion: "La tabla de bajas tiene un id y un NULL. Al comparar contra NULL, SQL evalúa desconocido y descarta todas las filas."
+  consulta_buena: "La corrección es simple. Cambia NOT IN por NOT EXISTS, que ignora ese problema con los valores nulos."
+  resultado_bueno: "Al ejecutarla, el resultado vuelve a ser {buena} clientes activos. Ahora sí refleja los datos reales."
+  cierre: "Si la subconsulta puede traer NULL, usa NOT EXISTS en lugar de NOT IN."

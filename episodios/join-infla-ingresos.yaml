@@ -1,0 +1,61 @@
+titulo: "El JOIN que infla tus ingresos"
+motor: sqlite
+archivo_sql: ingresos.sql
+formato_moneda:
+  - ingresos
+  - monto
+
+setup_sql: |
+  CREATE TABLE facturas(cliente TEXT, monto INT);
+  CREATE TABLE lineas(cliente TEXT, numero TEXT);
+  INSERT INTO facturas VALUES ('Ana', 20000), ('Beto', 15000);
+  INSERT INTO lineas VALUES ('Ana', '9111'), ('Ana', '9222'), ('Ana', '9333'), ('Beto', '9444');
+
+consulta_real: |
+  SELECT SUM(monto) AS ingresos
+  FROM facturas;
+
+consulta_mala: |
+  SELECT SUM(f.monto) AS ingresos
+  FROM facturas f
+  JOIN lineas l ON l.cliente = f.cliente;
+
+consulta_detalle: |
+  SELECT f.cliente, f.monto, l.numero
+  FROM facturas f
+  JOIN lineas l ON l.cliente = f.cliente
+  ORDER BY f.cliente, l.numero;
+
+consulta_buena: |
+  SELECT SUM(f.monto) AS ingresos
+  FROM facturas f
+  WHERE EXISTS (
+    SELECT 1 FROM lineas l
+    WHERE l.cliente = f.cliente
+  );
+
+aserciones:
+  - descripcion: "La consulta mala debe diferir del ingreso real"
+    izquierda: mala
+    operador: "!="
+    derecha: real
+  - descripcion: "La consulta buena debe coincidir con el ingreso real"
+    izquierda: buena
+    operador: "=="
+    derecha: real
+  - descripcion: "En este ejemplo, el JOIN infla el total"
+    izquierda: mala
+    operador: ">"
+    derecha: real
+
+regla_practica: "Antes de sumar, pregunta cuántas filas devuelve tu cruce."
+experiencia: ""
+
+narracion:
+  gancho: "Facturaste {real}. Esta consulta dice {mala}."
+  consulta_mala: "Mira este cruce en SQLite. Sumamos el monto de facturas haciendo JOIN con la tabla de líneas por cliente."
+  resultado_malo: "No da error. Devuelve {mala}, más del doble de lo real. Por eso es tan peligrosa."
+  explicacion: "El problema está en las filas del cruce. Ana tiene tres líneas, así que su factura de veinte mil aparece tres veces. Beto tiene una línea y aparece una vez."
+  consulta_buena: "Si solo necesitas comprobar que el cliente tiene al menos una línea, no hagas JOIN antes de sumar. Usa EXISTS."
+  resultado_bueno: "Al ejecutar la consulta corregida, el resultado vuelve a ser {buena}. Ahora sí cuadra con la tabla de facturas."
+  cierre: "Antes de sumar, pregunta cuántas filas devuelve tu cruce."

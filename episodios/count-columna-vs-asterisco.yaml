@@ -1,0 +1,55 @@
+titulo: "El COUNT que esconde clientes con NULL"
+motor: sqlite
+archivo_sql: total_clientes.sql
+
+setup_sql: |
+  CREATE TABLE clientes(id INT, nombre TEXT, email TEXT);
+  INSERT INTO clientes VALUES
+    (1, 'Ana', 'ana@demo.cl'),
+    (2, 'Beto', NULL),
+    (3, 'Carla', 'carla@demo.cl'),
+    (4, 'Diego', NULL),
+    (5, 'Elena', 'elena@demo.cl');
+
+consulta_real: |
+  SELECT COUNT(*) AS total_clientes
+  FROM clientes;
+
+consulta_mala: |
+  SELECT COUNT(email) AS total_clientes
+  FROM clientes;
+
+consulta_detalle: |
+  SELECT id, nombre, email
+  FROM clientes
+  ORDER BY id;
+
+consulta_buena: |
+  SELECT COUNT(*) AS total_clientes
+  FROM clientes;
+
+aserciones:
+  - descripcion: "COUNT(email) ignora filas con NULL y devuelve menos que el total real"
+    izquierda: mala
+    operador: "!="
+    derecha: real
+  - descripcion: "COUNT(*) devuelve el total real de clientes"
+    izquierda: buena
+    operador: "=="
+    derecha: real
+  - descripcion: "La consulta mala subestima el conteo"
+    izquierda: mala
+    operador: "<"
+    derecha: real
+
+regla_practica: "Usa COUNT(*) para contar filas; usa COUNT(columna) solo si quieres excluir NULL."
+experiencia: ""
+
+narracion:
+  gancho: "Tienes {real} clientes registrados. Esta consulta dice {mala}."
+  consulta_mala: "En SQLite contamos la tabla de clientes usando COUNT sobre la columna email en vez de asterisco."
+  resultado_malo: "No da error. Devuelve {mala}, escondiendo a los clientes que no tienen correo guardado."
+  explicacion: "En la tabla, Beto y Diego tienen email NULL. COUNT de una columna siempre salta los valores nulos."
+  consulta_buena: "Si quieres saber cuántas filas o clientes existen, usa COUNT asterisco."
+  resultado_bueno: "Al ejecutarla, el resultado vuelve a ser {buena}. Ahora sí coinciden todos los registros."
+  cierre: "Usa COUNT(*) para contar filas; usa COUNT(columna) solo si quieres excluir NULL."
