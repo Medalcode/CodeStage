@@ -1,0 +1,1 @@
+"""Modelos de dominio y errores del núcleo CodeStage."""

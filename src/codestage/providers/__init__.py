@@ -1,0 +1,1 @@
+"""Sistema de proveedores intercambiables (FASE 3)."""

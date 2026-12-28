@@ -4,6 +4,18 @@ Todos los cambios notables en este proyecto están documentados en este archivo 
 
 ---
 
+## [Unreleased] — Platform evolution (SDD Phase 0)
+
+### Added
+- **SDD Phase 0 baseline**: technical inventory (`docs/sdd/14-technical-inventory.md`), rewritten testing spec (`10-testing.md`), rewritten roadmap (`13-roadmap.md`), filled overview (`00-overview.md`), ADRs 0001–0005 (`docs/sdd/adr/`), persistent tracking file (`docs/sdd/IMPLEMENTATION_STATUS.md`).
+- Evolution branch `feat/platform-evolution` for phased platform work.
+
+### Changed
+- Aligned `pyproject.toml` (name `codestage`, real dependencies PyYAML/edge-tts, src-layout, pytest pythonpath) and `.gitignore` (`output/`) with the actual pipeline reality.
+- README reflects current implementation reality vs target architecture.
+
+---
+
 ## [2.1.0] — 2026-08-23
 
 ### 🚀 Añadido (Added)

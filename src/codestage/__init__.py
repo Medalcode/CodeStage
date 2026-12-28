@@ -1,0 +1,1 @@
+"""Núcleo CodeStage: dominio puro, contratos y casos de uso de aplicación."""
