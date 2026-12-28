@@ -50,6 +50,7 @@ Rules:
 | `12-security.md` | Security spec | **Stub — pending** (interim rules live in `IMPLEMENTATION_STATUS.md` until written) |
 | `13-roadmap.md` | Phases 0–9 with exit criteria | Active (rewritten 2026-12) |
 | `14-technical-inventory.md` | Technical inventory, dependency map, doc-vs-code contradictions | Active (new 2026-12) |
+| `15-provider-system.md` | Provider registry/discovery/validation/selection spec | Active (new 2026-12) |
 | `adr/` | Architecture Decision Records | Active (new 2026-12) |
 | `IMPLEMENTATION_STATUS.md` | Persistent progress tracking, traceability | Active (new 2026-12) |
 
