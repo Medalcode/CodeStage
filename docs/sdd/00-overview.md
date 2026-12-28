@@ -39,12 +39,12 @@ Rules:
 | `01-product-requirements.md` | FR-001..FR-008, NFR-001..NFR-003 | Active |
 | `02-system-architecture.md` | Layering principles, ARCH-001..ARCH-003 | Active |
 | `03-scene-engine.md` | Declarative script data model | Active |
-| `04-audio-engine.md` | Audio Engine spec | **Stub — pending** (spec written when the phase is scheduled) |
-| `05-avatar-engine.md` | Avatar Engine spec | **Stub — pending** |
-| `06-ide-engine.md` | IDE Engine spec | **Stub — pending** |
-| `07-video-engine.md` | Video/composition engine spec | **Stub — pending** |
+| `04-audio-engine.md` | Audio Engine contracts + EdgeTTS adapter plan | Active (2026-12) |
+| `05-avatar-engine.md` | Avatar Engine contracts + provider evaluation policy | Active (2026-12) |
+| `06-ide-engine.md` | IDE Engine contract + determinism requirements | Active (2026-12) |
+| `07-video-engine.md` | Video engine spec | **Stub — pending** |
 | `08-ai-providers.md` | AI providers spec | **Stub — pending** |
-| `09-compositor.md` | Compositor spec | **Stub — pending** |
+| `09-compositor.md` | Compositor/Transition/Encoder contracts | Active (2026-12) |
 | `10-testing.md` | Testing strategy, seams, baseline | Active (rewritten 2026-12) |
 | `11-performance.md` | Performance spec | **Stub — pending** |
 | `12-security.md` | Security spec | **Stub — pending** (interim rules live in `IMPLEMENTATION_STATUS.md` until written) |
