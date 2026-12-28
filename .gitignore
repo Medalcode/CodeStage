@@ -12,6 +12,7 @@ graphify-out/
 *.pyc
 studio.db
 cache/
+output/
 remotion-app/node_modules/
 remotion-app/build/
 remotion-app/public/audio/
