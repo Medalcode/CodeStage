@@ -67,7 +67,7 @@ FASE 3 remainder: EdgeTTS and Remotion adapters (blocked on T8 packaging decisio
 - [x] Registry, Contract Validator, capability discovery, base selector (T10).
 - [x] EdgeTTS adapter conforming to audio contracts with doubles (T11).
 - [ ] Provider metadata extensions: dependencies, runtime requirements, healthcheck, limitations, error policy (spec-level in `15-provider-system.md`; implement when an adapter needs them).
-- [ ] Remotion adapter conforming to `CompositorProtocol`/`OutputEncoderProtocol` (stub + tsc-verified composition props contract).
+- [ ] Remotion adapter conforming to `CompositorProtocol`/`OutputEncoderProtocol` — **contract gap discovered**: `CompositorProtocol.compose(script: Script)` takes the canonical dialect, but the actual Remotion implementation consumes the legacy payload `{"script": {...}}`. Resolution required before implementing: revise `09-compositor.md` (explicit legacy-dialect method or payload union) — conservative path documented here; do not advance on contradictory contracts.
 - [ ] Full edge-tts voice catalog discovery (`supported_voices` currently declares configured voice only; full catalog needs network — runtime concern, not test).
 - Note: adapter implementation does NOT depend on T8; only legacy CLI wiring does.
 
@@ -160,7 +160,9 @@ Limitations: audio synthesis/ffprobe/Remotion render paths untested by design (n
 
 ## Next executable task
 
-**Remotion adapter** (`providers/remotion.py`) conforming to `CompositorProtocol`/`OutputEncoderProtocol` — independent of T8. Then T8 packaging decision (reserved) unlocks legacy CLI wiring (timeline math + payload validation into `producir.py`/`pipeline.audio`).
+1. Resolve the `09-compositor.md` contract gap (legacy payload vs canonical Script) — spec revision, conservative path: add an explicit legacy-dialect composition method.
+2. Then Remotion adapter (`providers/remotion.py`) with injected render-runner double.
+3. Then T8 packaging decision (reserved) unlocks legacy CLI wiring (timeline math + payload validation into `producir.py`/`pipeline.audio`).
 
 ## Session log
 
