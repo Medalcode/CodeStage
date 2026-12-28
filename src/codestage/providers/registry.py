@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from codestage.domain.contracts import (
+    AudioAnalyzerProtocol,
     AudioProviderProtocol,
     AvatarAnimationProtocol,
     AvatarProviderProtocol,
@@ -23,6 +24,7 @@ from codestage.domain.errors import CodeStageError
 
 PROTOCOL_BY_KIND: dict[str, type] = {
     "audio": AudioProviderProtocol,
+    "audio_analyzer": AudioAnalyzerProtocol,
     "avatar": AvatarProviderProtocol,
     "lipsync": LipSyncProviderProtocol,
     "avatar_animation": AvatarAnimationProtocol,

@@ -38,6 +38,10 @@ Seams under test (public boundaries):
 - Domain model construction through that seam only (models are validated by Pydantic at the boundary).
 - Provider protocol conformance: a stub implementing `AudioProviderProtocol` (and later avatar/IDE/compositor protocols) is exercised through protocol-typed call sites.
 
+**Seam A — audio adapter (`codestage.providers.edge_tts`):**
+- `EdgeTTSAdapter.synthesize/supported_voices/measure_duration_seconds` with injected doubles (`TTSSynthesizer`, `DurationProbe`); no network, no real ffprobe.
+- Expected hashes are precomputed literals (independent source of truth).
+
 **Seam P — provider system (new, `src/codestage.providers`):**
 - `ProviderRegistry.register/get/descriptor/find_by_capability/registered_ids`
 - `ContractValidator.validate` via registration; explicit `ProviderError` on non-conformance.

@@ -48,10 +48,11 @@ FASE 3 remainder: EdgeTTS and Remotion adapters (blocked on T8 packaging decisio
 - [x] **T6**: Timeline Engine (`engines/timeline.py`): deterministic pure frame computation (`compute_segment_frames`, `compute_scene_timing`, `build_timeline`), constants documented (fps 30, min 15 frames, padding 8/18, empty scene 90). 6 tests with hand-computed literals (independent source of truth), determinism check.
 - [x] **T7**: Scene Engine legacy dialect validation (`engines/scene.py`): strict Pydantic schema v1 of the Remotion payload `{"script": {...}}` (hook/sql_editor/result_table/outro discriminated union, camelCase aliases, post-sync `segments`/`durationInFrames` optional). `LegacyPayloadError` explicit. Compatibility gate: all 6 legacy episodes validate (7 tests).
 
-## Completed tasks (FASE 3 partial — committed this session)
+## Completed tasks (FASE 3 partial — committed `ae83410` + this session)
 
 - [x] **T9**: Provider system spec (`docs/sdd/15-provider-system.md`) written before implementation (SDD cycle).
 - [x] **T10**: Provider Registry (`providers/registry.py`): `ProviderDescriptor` (id/version/kind/capabilities/config), `ContractValidator` (structural conformance vs kind→protocol mapping, explicit `ProviderError`), `ProviderRegistry` (register/get/descriptor/find_by_capability/registered_ids; duplicate-id and unknown-kind rejection). 7 contract tests at new Seam P (registered in `10-testing.md` §2).
+- [x] **T11**: EdgeTTS adapter (`providers/edge_tts.py`) conforming to `AudioProviderProtocol` + `AudioAnalyzerProtocol`; cache by voice+text identity (legacy convention), `content_hash` of produced file (ADR-0003 distinction); injectable `TTSSynthesizer`/`DurationProbe` doubles; registry kind `audio_analyzer` added. 7 tests at Seam A (registered in `10-testing.md` §2) with precomputed literal hashes. Legacy CLI re-verified after changes: `python producir.py episodios/join-infla-ingresos.yaml --solo-guion` → exit 0, values correct.
 
 ## Pending tasks (executable backlog)
 
@@ -61,13 +62,14 @@ FASE 3 remainder: EdgeTTS and Remotion adapters (blocked on T8 packaging decisio
 - [ ] Schema versioning + reference resolution for the canonical dialect (Scene Engine extension).
 - [ ] Timeline engine consumption by the Production Engine (FASE 5).
 
-### FASE 3 — Provider system (registry done; remainder)
+### FASE 3 — Provider system (registry + EdgeTTS adapter done; remainder)
 
 - [x] Registry, Contract Validator, capability discovery, base selector (T10).
+- [x] EdgeTTS adapter conforming to audio contracts with doubles (T11).
 - [ ] Provider metadata extensions: dependencies, runtime requirements, healthcheck, limitations, error policy (spec-level in `15-provider-system.md`; implement when an adapter needs them).
-- [ ] EdgeTTS adapter conforming to `AudioProviderProtocol`/`AudioAnalyzerProtocol` with doubles (no network in tests).
-- [ ] Remotion adapter conforming to `CompositorProtocol`/`OutputEncoderProtocol`.
-- Note: adapter implementation does NOT depend on T8; only legacy CLI wiring does. Adapters can be implemented standalone next.
+- [ ] Remotion adapter conforming to `CompositorProtocol`/`OutputEncoderProtocol` (stub + tsc-verified composition props contract).
+- [ ] Full edge-tts voice catalog discovery (`supported_voices` currently declares configured voice only; full catalog needs network — runtime concern, not test).
+- Note: adapter implementation does NOT depend on T8; only legacy CLI wiring does.
 
 ### Blocked / requires human decision
 
@@ -113,6 +115,8 @@ ADR-0001 modular monolith · ADR-0002 legacy preservation · ADR-0003 artifact i
 | 2026-12-28 | `python -m pytest -v` (after T4) | 32 passed, 0.21s (+5 contract conformance) |
 | 2026-12-28 | `python -m pytest` (after T6–T7) | 49 passed, 0.26s (+6 timeline, +11 legacy dialect) |
 | 2026-12-28 | `python -m pytest -v` (after T9–T10) | 56 passed, 0.27s (+7 provider registry) |
+| 2026-12-28 | `python -m pytest -v` (after T11) | 63 passed, 0.29s (+7 EdgeTTS adapter) |
+| 2026-12-28 | `python producir.py episodios/join-infla-ingresos.yaml --solo-guion` | exit 0, real=35000/mala=75000/buena=35000 (legacy CLI regression check) |
 
 Limitations: audio synthesis/ffprobe/Remotion render paths untested by design (network/external binaries); remotion-app has no unit tests (tsc only); legacy `sincronizar_audio_guion` frame math still untested (T8 equivalence test pending).
 
@@ -144,7 +148,7 @@ Limitations: audio synthesis/ffprobe/Remotion render paths untested by design (n
 | FR-001 script ingestion | `01` FR-001, `03` | ADR-0005, `02` §2.1 | T1–T3 | `src/codestage/application/scripts.py`, `domain/models.py` | `tests/test_codestage_scripts.py` (14) | 27 passed (2026-12-28) |
 | FR-002 scene sequencing | `01` FR-002 | `02` §2.2 | T6–T7 | `src/codestage/engines/timeline.py`, `engines/scene.py` | `tests/test_codestage_timeline.py` (6), `tests/test_codestage_scene_legacy.py` (11) | 49 passed; wiring (T8) pending |
 | FR-003 asset orchestration | `01` FR-003 | `02` §2.2 | FASE 5 | pending | pending | pending |
-| FR-004 audio generation | `01` FR-004, `02` ARCH-001, `04` | ADR-0003 | T4 contract; FASE 3 adapter | `domain/contracts.py`; `pipeline/audio.py` (legacy, functional) | contract stubs (5); legacy partial | 32 passed; adapter pending |
+| FR-004 audio generation | `01` FR-004, `02` ARCH-001, `04` | ADR-0003 | T4 contract, T11 adapter; FASE 3 legacy migration | `domain/contracts.py`, `providers/edge_tts.py`; `pipeline/audio.py` (legacy, functional) | contract stubs + 7 adapter tests; legacy partial | 63 passed; legacy migration pending |
 | FR-005 avatar generation | `01` FR-005, `05` | ADR-0004 (LTX branch) | T4 contract; FASE 6 selection | `domain/contracts.py` | contract stub | 32 passed; provider pending |
 | FR-006 deterministic code rendering | `01` FR-006, `06` | ADR-0004 (VS Code branch) | T4 contract; FASE 3 renderer | `domain/contracts.py`; Remotion SqlEditor (visual, legacy) | contract stub; tsc | manual render history |
 | FR-007 cache management | `01` FR-007, ARCH-002, ADR-0003 | ADR-0003 | FASE 4 | partial (audio filename SHA-256 cache, legacy) | none | none |
@@ -156,11 +160,11 @@ Limitations: audio synthesis/ffprobe/Remotion render paths untested by design (n
 
 ## Next executable task
 
-**EdgeTTS adapter** (`providers/edge_tts.py`) conforming to `AudioProviderProtocol` + `AudioAnalyzerProtocol`, tested with a controlled double for edge-tts synthesis (no network) — independent of T8. Then Remotion adapter stub. Then T8 packaging decision (reserved) unlocks legacy CLI wiring.
+**Remotion adapter** (`providers/remotion.py`) conforming to `CompositorProtocol`/`OutputEncoderProtocol` — independent of T8. Then T8 packaging decision (reserved) unlocks legacy CLI wiring (timeline math + payload validation into `producir.py`/`pipeline.audio`).
 
 ## Session log
 
 - 2026-12-28: Phase 0 completed (audit, baseline, inventory, ADRs, roadmap, status file). Branch `feat/platform-evolution` created.
 - 2026-12-28: FASE 1 completed (T1–T5): domain models, errors, ingestion, contracts, minimal artifacts; 32 tests green; commits `6d4ba9b`, `45a46ca`.
 - 2026-12-28: FASE 2 partial (T6–T7): timeline engine + legacy dialect validation; 49 tests green; commit `2a977c3`. T8 blocked on packaging decision.
-- 2026-12-28: FASE 3 partial (T9–T10): provider system spec + registry/validator/discovery; 56 tests green.
+- 2026-12-28: FASE 3 partial (T9–T11): provider spec + registry/validator/discovery + EdgeTTS adapter; 63 tests green; commits `ae83410` + adapter commit. Legacy CLI regression-verified.

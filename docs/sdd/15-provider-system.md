@@ -22,6 +22,7 @@ Each kind maps to a domain contract (`typing.Protocol`, `runtime_checkable`):
 | Kind | Contract |
 |---|---|
 | `audio` | `AudioProviderProtocol` |
+| `audio_analyzer` | `AudioAnalyzerProtocol` |
 | `avatar` | `AvatarProviderProtocol` |
 | `lipsync` | `LipSyncProviderProtocol` |
 | `avatar_animation` | `AvatarAnimationProtocol` |
